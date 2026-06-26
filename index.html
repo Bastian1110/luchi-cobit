@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador COBIT 2019 Foundation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EAF0F0; --panel:#FFFFFF; --ink:#13343B; --muted:#5E7378;
+  --brand:#0E7C7B; --brand-deep:#0A5655; --accent:#E0922B;
+  --correct:#2F8F6B; --correct-bg:#E6F3ED; --wrong:#C75146; --wrong-bg:#FBEAE8;
+  --line:#D6E0E0; --line-soft:#E5ECEC;
+  --shadow:0 1px 2px rgba(19,52,59,.06),0 8px 24px rgba(19,52,59,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:'Inter',system-ui,sans-serif; line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:920px;margin:0 auto;padding:28px 20px 80px}
+h1,h2,h3,.display{font-family:'Space Grotesk',sans-serif;letter-spacing:-.01em}
+.eyebrow{font-family:'Space Grotesk';font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--brand)}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+.btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;padding:12px 20px;border-radius:10px;transition:.15s;border:1.5px solid transparent}
+.btn-primary{background:var(--brand);color:#fff}
+.btn-primary:hover{background:var(--brand-deep)}
+.btn-ghost{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--brand);color:var(--brand)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* START */
+.hero{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:34px;box-shadow:var(--shadow)}
+.hero .badge{display:inline-block;font-family:'Space Grotesk';font-weight:700;font-size:13px;color:var(--brand-deep);background:#D9EAE9;padding:5px 12px;border-radius:999px;margin-bottom:18px}
+.hero h1{font-size:34px;margin:0 0 8px;font-weight:700}
+.hero p.sub{color:var(--muted);margin:0 0 24px;font-size:16px;max-width:60ch}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 28px}
+.fact{background:#F4F8F8;border:1px solid var(--line-soft);border-radius:12px;padding:14px}
+.fact .n{font-family:'Space Grotesk';font-size:24px;font-weight:700;color:var(--brand-deep);line-height:1}
+.fact .l{font-size:12px;color:var(--muted);margin-top:5px}
+.blueprint{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 26px}
+.blueprint .row{display:grid;grid-template-columns:1fr 64px 90px;align-items:center;padding:11px 16px;font-size:14px;border-top:1px solid var(--line-soft)}
+.blueprint .row:first-child{border-top:none;background:#F4F8F8;font-family:'Space Grotesk';font-weight:600;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.blueprint .row .bar{height:7px;border-radius:4px;background:var(--brand);opacity:.85}
+.blueprint .barcell{display:flex;align-items:center}
+.blueprint .wt{font-family:'Space Grotesk';font-weight:600;text-align:right;color:var(--ink)}
+.modepick{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+.modecard{flex:1;min-width:240px;text-align:left;background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:20px;transition:.15s}
+.modecard:hover{border-color:var(--brand);transform:translateY(-2px);box-shadow:var(--shadow)}
+.modecard h3{margin:0 0 6px;font-size:18px}
+.modecard p{margin:0 0 16px;font-size:13.5px;color:var(--muted);min-height:42px}
+.tip{display:flex;gap:10px;align-items:flex-start;background:#FBF3E7;border:1px solid #F0DCBC;border-radius:12px;padding:14px 16px;margin-top:24px;font-size:13.5px;color:#7a5418}
+.tip b{color:#5e3f10}
+
+/* EXAM */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(234,240,240,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin:-28px -20px 22px;padding:14px 20px}
+.topbar-in{max-width:920px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.progresslabel{font-family:'Space Grotesk';font-weight:600;font-size:14px}
+.progresslabel span{color:var(--muted);font-weight:500}
+.ptrack{flex:1;min-width:120px;height:8px;background:#D2DEDE;border-radius:5px;overflow:hidden}
+.pfill{height:100%;background:var(--brand);border-radius:5px;transition:width .3s}
+.timer{font-family:'Space Grotesk';font-weight:700;font-size:15px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:7px 15px;display:flex;align-items:center;gap:7px}
+.timer.warn{border-color:var(--accent);color:#9a5e10;background:#FBF3E7}
+.timer .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.qcard{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:30px;box-shadow:var(--shadow)}
+.qmeta{display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.qnum{font-family:'Space Grotesk';font-weight:700;font-size:14px;color:var(--brand-deep)}
+.dtag{font-size:11.5px;font-weight:600;letter-spacing:.03em;color:var(--brand);background:#E1EFEE;padding:4px 10px;border-radius:999px}
+.flagbtn{margin-left:auto;font-size:13px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px}
+.flagbtn:hover{color:var(--accent)}
+.flagbtn.on{color:var(--accent)}
+.qstem{font-size:18px;font-weight:500;line-height:1.5;margin:0 0 22px}
+.opts{display:flex;flex-direction:column;gap:11px}
+.opt{display:flex;gap:13px;align-items:flex-start;text-align:left;padding:15px 17px;border:1.5px solid var(--line);border-radius:12px;background:#fff;transition:.12s;font-size:15px;width:100%}
+.opt:hover{border-color:var(--brand);background:#F7FBFB}
+.opt .key{font-family:'Space Grotesk';font-weight:700;font-size:14px;width:24px;height:24px;flex:none;border-radius:6px;background:#EEF3F3;color:var(--muted);display:flex;align-items:center;justify-content:center;margin-top:1px}
+.opt.sel{border-color:var(--brand);background:#EAF5F4}
+.opt.sel .key{background:var(--brand);color:#fff}
+.opt.correct{border-color:var(--correct);background:var(--correct-bg)}
+.opt.correct .key{background:var(--correct);color:#fff}
+.opt.wrong{border-color:var(--wrong);background:var(--wrong-bg)}
+.opt.wrong .key{background:var(--wrong);color:#fff}
+.opt.locked{cursor:default}
+.explain{margin-top:18px;border-radius:12px;padding:16px 18px;font-size:14.5px;border:1px solid;display:none}
+.explain.show{display:block}
+.explain.ok{background:var(--correct-bg);border-color:#BBE0CE}
+.explain.no{background:var(--wrong-bg);border-color:#EFC9C4}
+.explain .verdict{font-family:'Space Grotesk';font-weight:700;margin-bottom:5px;display:flex;align-items:center;gap:8px}
+.explain.ok .verdict{color:var(--correct)}
+.explain.no .verdict{color:var(--wrong)}
+.navbtns{display:flex;gap:12px;margin-top:24px;align-items:center}
+.navbtns .spacer{flex:1}
+
+/* navigator */
+.navigator{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:18px}
+.navigator h3{margin:0 0 14px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.navgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:7px}
+.navcell{aspect-ratio:1;border-radius:8px;border:1.5px solid var(--line);background:#fff;font-family:'Space Grotesk';font-weight:600;font-size:13px;color:var(--muted);display:flex;align-items:center;justify-content:center;transition:.1s}
+.navcell:hover{border-color:var(--brand)}
+.navcell.answered{background:var(--brand);color:#fff;border-color:var(--brand)}
+.navcell.flagged{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.navcell.current{outline:3px solid var(--ink);outline-offset:1px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;font-size:12.5px;color:var(--muted)}
+.legend i{width:13px;height:13px;border-radius:4px;display:inline-block;vertical-align:-2px;margin-right:6px}
+
+/* RESULTS */
+.scorehead{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:32px;box-shadow:var(--shadow);text-align:center;margin-bottom:18px}
+.ring{width:150px;height:150px;margin:6px auto 14px;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring .pct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .pct b{font-family:'Space Grotesk';font-size:38px;font-weight:700;line-height:1}
+.ring .pct s{font-size:12px;color:var(--muted);text-decoration:none}
+.verdictbig{font-family:'Space Grotesk';font-weight:700;font-size:22px;margin:4px 0 2px}
+.verdictbig.pass{color:var(--correct)}
+.verdictbig.fail{color:var(--wrong)}
+.scoremeta{color:var(--muted);font-size:14px}
+.dombars{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:18px}
+.dombars h3{margin:0 0 18px;font-size:16px}
+.dbrow{margin-bottom:15px}
+.dbtop{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px}
+.dbtop .frac{font-family:'Space Grotesk';font-weight:600;color:var(--muted)}
+.dbtrack{height:9px;background:#E4ECEC;border-radius:5px;overflow:hidden}
+.dbfill{height:100%;border-radius:5px}
+.reviewctl{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.chip{font-size:13px;font-weight:600;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--muted)}
+.chip.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.rev-q{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:12px}
+.rev-q .rh{display:flex;gap:10px;align-items:center;margin-bottom:10px;font-size:13px}
+.rev-q .mark{width:22px;height:22px;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff}
+.rev-q .mark.ok{background:var(--correct)}
+.rev-q .mark.no{background:var(--wrong)}
+.rev-q .stem{font-weight:500;margin-bottom:12px}
+.rev-opt{font-size:14px;padding:9px 12px;border-radius:8px;margin-bottom:6px;border:1px solid transparent}
+.rev-opt.c{background:var(--correct-bg);border-color:#BBE0CE}
+.rev-opt.w{background:var(--wrong-bg);border-color:#EFC9C4}
+.rev-opt .k{font-family:'Space Grotesk';font-weight:700;margin-right:8px}
+.rev-ex{font-size:13.5px;color:var(--muted);margin-top:8px;padding-top:10px;border-top:1px dashed var(--line)}
+.hidden{display:none!important}
+@media(max-width:640px){
+  .facts{grid-template-columns:repeat(2,1fr)}
+  .hero{padding:24px}.hero h1{font-size:27px}
+  .qcard{padding:22px}
+  .blueprint .row{grid-template-columns:1fr 52px 70px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ START ============ -->
+  <section id="start">
+    <div class="hero">
+      <span class="badge">ISACA · COBIT 2019</span>
+      <h1>Simulador COBIT 2019 Foundation</h1>
+      <p class="sub">Examen de práctica basado en <i>COBIT 2019 Framework: Introduction and Methodology</i>. Replica el formato real: 75 preguntas, 120 minutos, 3 opciones por pregunta y 65% para aprobar. Las preguntas priorizan escenarios de aplicación, no memorización.</p>
+
+      <div class="facts">
+        <div class="fact"><div class="n">75</div><div class="l">preguntas</div></div>
+        <div class="fact"><div class="n">120</div><div class="l">minutos</div></div>
+        <div class="fact"><div class="n">65%</div><div class="l">para aprobar (49/75)</div></div>
+        <div class="fact"><div class="n">3</div><div class="l">opciones · 1 correcta</div></div>
+      </div>
+
+      <div class="blueprint" id="blueprint"></div>
+
+      <div class="modepick">
+        <button class="modecard" onclick="startExam('exam')">
+          <h3>Modo examen</h3>
+          <p>Cronometrado a 120 min. Sin retroalimentación hasta el final, como el examen real. Mide tu preparación.</p>
+          <span class="btn btn-primary">Iniciar examen →</span>
+        </button>
+        <button class="modecard" onclick="startExam('practice')">
+          <h3>Modo práctica</h3>
+          <p>Sin reloj. Ves si acertaste y la explicación inmediatamente después de cada pregunta. Ideal para estudiar.</p>
+          <span class="btn btn-ghost">Practicar →</span>
+        </button>
+      </div>
+
+      <div class="tip">
+        <span>💡</span>
+        <div><b>Consejo de quienes lo presentaron:</b> casi toda pregunta plantea un escenario y pide la opción "más apropiada". El error más común es confundir <b>Cultura, ética y comportamiento</b> con <b>Personas, habilidades y competencias</b>, y los <b>6 principios del sistema de gobierno</b> con los <b>3 principios del marco</b>. Marca las dudosas y revísalas al final.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ EXAM ============ -->
+  <section id="exam" class="hidden">
+    <div class="topbar">
+      <div class="topbar-in">
+        <div class="progresslabel">Pregunta <span id="curNum">1</span> <span>/ 75</span></div>
+        <div class="ptrack"><div class="pfill" id="pfill"></div></div>
+        <div class="timer" id="timer"><span class="dot"></span><span id="timeText">120:00</span></div>
+      </div>
+    </div>
+
+    <div class="qcard">
+      <div class="qmeta">
+        <span class="qnum" id="qnum">01</span>
+        <span class="dtag" id="dtag">Dominio</span>
+        <button class="flagbtn" id="flagBtn" onclick="toggleFlag()">⚑ Marcar para revisar</button>
+      </div>
+      <p class="qstem" id="qstem"></p>
+      <div class="opts" id="opts"></div>
+      <div class="explain" id="explain"></div>
+      <div class="navbtns">
+        <button class="btn btn-ghost" id="prevBtn" onclick="go(-1)">← Anterior</button>
+        <div class="spacer"></div>
+        <button class="btn btn-ghost" id="finishBtn" onclick="confirmFinish()">Finalizar</button>
+        <button class="btn btn-primary" id="nextBtn" onclick="go(1)">Siguiente →</button>
+      </div>
+    </div>
+
+    <div class="navigator">
+      <h3>Navegador de preguntas</h3>
+      <div class="navgrid" id="navgrid"></div>
+      <div class="legend">
+        <span><i style="background:var(--brand)"></i>Respondida</span>
+        <span><i style="background:#fff;border:1.5px solid var(--line)"></i>Sin responder</span>
+        <span><i style="background:#fff;box-shadow:inset 0 0 0 2px var(--accent)"></i>Marcada</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section id="results" class="hidden">
+    <div class="scorehead">
+      <div class="ring">
+        <svg width="150" height="150">
+          <circle cx="75" cy="75" r="66" fill="none" stroke="#E4ECEC" stroke-width="13"/>
+          <circle id="ringFill" cx="75" cy="75" r="66" fill="none" stroke="var(--brand)" stroke-width="13" stroke-linecap="round" stroke-dasharray="414.7" stroke-dashoffset="414.7"/>
+        </svg>
+        <div class="pct"><b id="scorePct">0%</b><s id="scoreFrac">0 / 75</s></div>
+      </div>
+      <div class="verdictbig" id="verdictBig">—</div>
+      <div class="scoremeta" id="scoreMeta"></div>
+      <div style="margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="location.reload()">Repetir examen</button>
+        <button class="btn btn-ghost" onclick="scrollToReview()">Ver revisión ↓</button>
+      </div>
+    </div>
+
+    <div class="dombars">
+      <h3>Desempeño por dominio</h3>
+      <div id="dombarsBody"></div>
+    </div>
+
+    <div id="reviewSection">
+      <div class="reviewctl">
+        <button class="chip active" data-f="all" onclick="setFilter('all')">Todas</button>
+        <button class="chip" data-f="wrong" onclick="setFilter('wrong')">Incorrectas</button>
+        <button class="chip" data-f="flagged" onclick="setFilter('flagged')">Marcadas</button>
+      </div>
+      <div id="reviewBody"></div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ---------- BANCO DE PREGUNTAS ---------- */
+const DOMAINS = {
+  intro:{name:"Introducción al marco", wt:12, color:"#0E7C7B"},
+  principles:{name:"Principios", wt:13, color:"#1E8A6E"},
+  components:{name:"Sistema de gobierno y componentes", wt:30, color:"#0A5655"},
+  objectives:{name:"Objetivos de gobierno y gestión", wt:23, color:"#2A7B8C"},
+  performance:{name:"Gestión del desempeño", wt:4, color:"#C68A2E"},
+  design:{name:"Diseño de un sistema a medida", wt:7, color:"#7A6CC4"},
+  businesscase:{name:"Caso de negocio", wt:3, color:"#B5663F"},
+  implementation:{name:"Implementación", wt:8, color:"#3F8FB5"}
+};
+
+const QUESTIONS = [
+/* ===== 1. INTRODUCCIÓN (9) ===== */
+{d:"intro",q:"¿Cuál enunciado describe MEJOR qué es COBIT 2019?",o:[
+ "Un marco de gobierno y gestión del I&T de la empresa que ayuda a crear valor equilibrando beneficios, riesgo y recursos.",
+ "Una herramienta de software que aplica controles técnicos de seguridad en la red.",
+ "Una metodología de gestión de proyectos para equipos de entrega de TI."],a:0,
+ e:"COBIT es un marco de gobierno y gestión del I&T; su objetivo de gobierno es crear valor para las partes interesadas optimizando beneficios, riesgo y recursos. No es software ni una metodología de proyectos."},
+
+{d:"intro",q:"El consejo de administración fija la dirección y monitorea los resultados, mientras la dirección ejecutiva planifica y opera el día a día sin tomar el control operativo. ¿Qué distinción de COBIT ilustra esto?",o:[
+ "La diferencia entre objetivos de alineamiento y objetivos empresariales.",
+ "La diferencia entre gobierno (evaluar, dirigir, monitorear) y gestión (planificar, construir, ejecutar, monitorear).",
+ "La diferencia entre componentes genéricos y variantes."],a:1,
+ e:"El gobierno (dominio EDM) evalúa, dirige y monitorea; es responsabilidad del consejo. La gestión planifica, construye, ejecuta y monitorea, y es responsabilidad de la dirección ejecutiva."},
+
+{d:"intro",q:"Según COBIT 2019, crear valor para las partes interesadas consiste en equilibrar tres elementos. ¿Cuáles son?",o:[
+ "Personas, procesos y tecnología.",
+ "Realización de beneficios, optimización del riesgo y optimización de recursos.",
+ "Estrategia, arquitectura y cumplimiento."],a:1,
+ e:"El objetivo de gobierno se logra equilibrando la realización de beneficios, la optimización del riesgo y la optimización de los recursos."},
+
+{d:"intro",q:"Una empresa ya usa ITIL para la gestión de servicios e ISO 27001 para seguridad. ¿Cómo se posiciona COBIT respecto a esos estándares?",o:[
+ "Los reemplaza, ya que cubre los mismos detalles operativos.",
+ "Es un marco general (paraguas) que se alinea con ellos y se enfoca en el gobierno, sin prescribir el 'cómo' operativo.",
+ "Es incompatible con ellos y obliga a elegir uno u otro."],a:1,
+ e:"COBIT es un marco paraguas, abierto y alineado con los principales estándares. Define el 'qué' del gobierno y deja el 'cómo' detallado a marcos como ITIL, ISO, TOGAF, etc."},
+
+{d:"intro",q:"¿A qué tipo de organización aplica COBIT 2019?",o:[
+ "Solo a grandes empresas tecnológicas reguladas.",
+ "A cualquier empresa, de cualquier tamaño y sector, sin importar el modelo operativo.",
+ "Únicamente a organizaciones del sector público."],a:1,
+ e:"COBIT es genérico y aplicable a cualquier empresa de cualquier tamaño o sector; el sistema de gobierno se adapta a cada caso mediante factores de diseño."},
+
+{d:"intro",q:"COBIT 2019 habla de 'I&T' en lugar de 'TI'. ¿Qué implica esa elección?",o:[
+ "Que el alcance es toda la información y la tecnología que la empresa genera y usa, no solo el departamento de TI.",
+ "Que solo abarca la infraestructura tecnológica física.",
+ "Que se limita a los sistemas de información financieros."],a:0,
+ e:"I&T (información y tecnología) abarca toda la información que la empresa procesa para alcanzar sus metas, más la tecnología asociada, en toda la empresa y no solo en la función de TI."},
+
+{d:"intro",q:"¿De quién es la responsabilidad última (no delegable) del gobierno de la información y la tecnología?",o:[
+ "Del director de TI (CIO).",
+ "Del consejo de administración / órgano de gobierno.",
+ "Del proveedor de servicios externalizados."],a:1,
+ e:"La rendición de cuentas por el gobierno recae en el consejo de administración. Puede delegar la ejecución (gestión), pero no la responsabilidad de gobierno."},
+
+{d:"intro",q:"¿Cuál de los siguientes es un objetivo de gobierno de I&T y NO una actividad de gestión?",o:[
+ "Operar la mesa de servicio y resolver incidentes diarios.",
+ "Asegurar que el sistema de gobierno entrega beneficios al optimizar el valor.",
+ "Configurar los servidores de un nuevo proyecto."],a:1,
+ e:"Asegurar la entrega de beneficios es un objetivo de gobierno (EDM02). Operar la mesa de servicio o configurar servidores son actividades de gestión (DSS/BAI)."},
+
+{d:"intro",q:"COBIT distingue gobierno de gestión porque ambos:",o:[
+ "Realizan los mismos tipos de actividad pero en distintos niveles jerárquicos.",
+ "Comprenden tipos de actividad diferentes, con responsabilidades distintas, y requieren estructuras organizativas distintas.",
+ "Son sinónimos que COBIT usa indistintamente."],a:1,
+ e:"Gobierno y gestión son tipos de actividad distintos, con responsabilidades y propósitos diferentes; por eso COBIT los separa explícitamente en sus dominios."},
+
+/* ===== 2. PRINCIPIOS (10) ===== */
+{d:"principles",q:"¿Cuántos principios del SISTEMA de gobierno define COBIT 2019?",o:["Tres","Seis","Siete"],a:1,
+ e:"Son 6 principios del sistema de gobierno. No confundir con los 3 principios del marco de gobierno."},
+
+{d:"principles",q:"¿Cuál de los siguientes es uno de los 6 principios del sistema de gobierno?",o:[
+ "Alineado con los principales estándares.",
+ "Proporcionar valor a las partes interesadas.",
+ "Basado en un modelo conceptual."],a:1,
+ e:"'Proporcionar valor a las partes interesadas' es uno de los 6 principios del sistema. 'Basado en un modelo conceptual' y 'Alineado con los principales estándares' son principios del MARCO."},
+
+{d:"principles",q:"Para resolver un problema de gobierno, la empresa combina cambios en procesos, ajustes de roles, mejoras en flujos de información y desarrollo de habilidades, en vez de actuar sobre un solo elemento. ¿Qué principio refleja?",o:[
+ "Enfoque holístico.",
+ "Gobierno distinto de la gestión.",
+ "Sistema de gobierno dinámico."],a:0,
+ e:"El enfoque holístico sostiene que un sistema de gobierno se construye con varios componentes que trabajan juntos; no basta con uno solo."},
+
+{d:"principles",q:"La empresa ajusta su sistema de gobierno usando factores de diseño propios de su contexto. ¿Qué principio del sistema aplica?",o:[
+ "Sistema de gobierno de extremo a extremo.",
+ "Adaptado a las necesidades de la empresa.",
+ "Enfoque holístico."],a:1,
+ e:"'Adaptado a las necesidades de la empresa' indica que el sistema de gobierno se personaliza con factores de diseño según prioridades y contexto."},
+
+{d:"principles",q:"Cuando cambia un factor de diseño (por ejemplo, el perfil de riesgo), el sistema de gobierno debería actualizarse en consecuencia. ¿Qué principio describe esto?",o:[
+ "Sistema de gobierno dinámico.",
+ "Proporcionar valor a las partes interesadas.",
+ "Gobierno distinto de la gestión."],a:0,
+ e:"El principio 'sistema de gobierno dinámico' implica que el sistema se revisa y ajusta cuando cambian uno o más factores de diseño."},
+
+{d:"principles",q:"El principio 'gobierno distinto de la gestión' establece que:",o:[
+ "El gobierno debe absorber las funciones de gestión para mayor control.",
+ "Gobierno y gestión son tipos de actividad diferentes y deben distinguirse claramente.",
+ "La gestión define la dirección estratégica de la empresa."],a:1,
+ e:"Este principio exige separar con claridad las actividades de gobierno de las de gestión, pues tienen propósitos y responsables distintos."},
+
+{d:"principles",q:"Un sistema de gobierno 'de extremo a extremo' significa que:",o:[
+ "Solo cubre los procesos del departamento de TI.",
+ "Cubre toda la información y la tecnología de la empresa, de principio a fin, no solo la función de TI.",
+ "Abarca únicamente desde la solicitud del usuario hasta el cierre del incidente."],a:1,
+ e:"El principio de extremo a extremo amplía el alcance a toda la I&T de la empresa, integrando gobierno y gestión más allá de la función de TI."},
+
+{d:"principles",q:"¿Cuántos principios del MARCO de gobierno define COBIT 2019 y cuáles son?",o:[
+ "Tres: basado en un modelo conceptual; abierto y flexible; alineado con los principales estándares.",
+ "Seis: los mismos seis principios del sistema de gobierno.",
+ "Cuatro: valor, holístico, dinámico y adaptado."],a:0,
+ e:"Los 3 principios del marco son: basado en un modelo conceptual, abierto y flexible, y alineado con los principales estándares. Son distintos de los 6 del sistema."},
+
+{d:"principles",q:"Que COBIT pueda incorporar nuevo contenido y mantenerse consistente al integrarse con otros marcos refleja qué principio del MARCO de gobierno:",o:[
+ "Abierto y flexible.",
+ "Adaptado a las necesidades de la empresa.",
+ "Enfoque holístico."],a:0,
+ e:"'Abierto y flexible' permite añadir contenido nuevo y ajustarlo manteniendo integridad y coherencia. (Cuidado: 'adaptado' y 'holístico' son principios del sistema, no del marco)."},
+
+{d:"principles",q:"El propósito central que sustenta a todos los demás principios del sistema —y que la cascada de metas ayuda a lograr— es:",o:[
+ "Optimizar únicamente los costos de TI.",
+ "Proporcionar valor a las partes interesadas.",
+ "Cumplir auditorías externas."],a:1,
+ e:"'Proporcionar valor a las partes interesadas' es el propósito que articula al sistema de gobierno; la cascada de metas traduce sus necesidades en objetivos accionables."},
+
+/* ===== 3. SISTEMA DE GOBIERNO Y COMPONENTES (23) ===== */
+{d:"components",q:"¿Cuántos componentes del sistema de gobierno define COBIT 2019?",o:["Cinco","Siete","Once"],a:1,
+ e:"Son 7 componentes del sistema de gobierno (en COBIT 5 se llamaban 'habilitadores')."},
+
+{d:"components",q:"¿Cuál de las siguientes listas corresponde a los 7 componentes del sistema de gobierno?",o:[
+ "Procesos; estructuras organizativas; principios, políticas y procedimientos; información; cultura, ética y comportamiento; personas, habilidades y competencias; servicios, infraestructura y aplicaciones.",
+ "Estrategia; metas; riesgo; cumplimiento; tecnología; tamaño; sourcing.",
+ "Evaluar; dirigir; monitorear; planificar; construir; ejecutar; valorar."],a:0,
+ e:"Esos son los 7 componentes. La segunda lista son factores de diseño; la tercera, dominios/verbos de gobierno y gestión."},
+
+{d:"components",q:"La empresa quiere asegurar que las personas comprendan sus responsabilidades y actúen de forma coherente con los valores deseados. ¿Qué componente aborda esto MÁS directamente?",o:[
+ "Personas, habilidades y competencias.",
+ "Cultura, ética y comportamiento.",
+ "Principios, políticas y procedimientos."],a:1,
+ e:"Trampa clásica: el comportamiento, la ética y las actitudes corresponden a 'Cultura, ética y comportamiento'. 'Personas, habilidades y competencias' se refiere a la capacidad/competencia técnica, no a la conducta."},
+
+{d:"components",q:"Un proyecto requiere personal con las competencias técnicas adecuadas para operar una nueva plataforma. ¿Qué componente se aborda?",o:[
+ "Cultura, ética y comportamiento.",
+ "Personas, habilidades y competencias.",
+ "Servicios, infraestructura y aplicaciones."],a:1,
+ e:"Las habilidades y competencias necesarias para ejecutar actividades corresponden a 'Personas, habilidades y competencias' (no confundir con cultura/comportamiento)."},
+
+{d:"components",q:"La empresa crea un comité de arquitectura con autoridad para aprobar arquitecturas de referencia y excepciones. ¿Qué componente representa ese comité?",o:[
+ "Estructuras organizativas.",
+ "Procesos.",
+ "Información."],a:0,
+ e:"Los órganos con autoridad para tomar decisiones (comités, consejos, roles) son 'Estructuras organizativas'."},
+
+{d:"components",q:"Un conjunto de prácticas y actividades organizadas para alcanzar objetivos y producir resultados corresponde al componente:",o:[
+ "Procesos.",
+ "Servicios, infraestructura y aplicaciones.",
+ "Principios, políticas y procedimientos."],a:0,
+ e:"El componente 'Procesos' describe prácticas y actividades organizadas para lograr objetivos y generar salidas que apoyen las metas."},
+
+{d:"components",q:"Las políticas que traducen el comportamiento deseado en guía práctica para el día a día corresponden a:",o:[
+ "Información.",
+ "Principios, políticas y procedimientos.",
+ "Estructuras organizativas."],a:1,
+ e:"'Principios, políticas y procedimientos' canalizan el comportamiento deseado en guía operativa concreta."},
+
+{d:"components",q:"El componente 'Información' en COBIT 2019 se refiere a:",o:[
+ "Únicamente los reportes financieros auditados.",
+ "Toda la información producida y usada por la empresa, necesaria para mantener funcionando el sistema de gobierno.",
+ "Los manuales de los proveedores de software."],a:1,
+ e:"La información es un componente: incluye toda la información que la empresa genera y consume, requerida para el buen funcionamiento del gobierno."},
+
+{d:"components",q:"Las plataformas, herramientas y tecnología que proveen capacidad de procesamiento corresponden al componente:",o:[
+ "Servicios, infraestructura y aplicaciones.",
+ "Procesos.",
+ "Cultura, ética y comportamiento."],a:0,
+ e:"'Servicios, infraestructura y aplicaciones' agrupa la tecnología y servicios que la empresa necesita para procesar I&T."},
+
+{d:"components",q:"COBIT 2019 indica que los componentes pueden ser de dos tipos. ¿Cuáles?",o:[
+ "Obligatorios y opcionales.",
+ "Genéricos y variantes.",
+ "Internos y externalizados."],a:1,
+ e:"Los componentes pueden ser genéricos (aplicables en general) o variantes (versiones adaptadas a un área de enfoque o factor de diseño específico)."},
+
+{d:"components",q:"¿Qué es una 'variante' de un componente?",o:[
+ "Un componente que se elimina por no aplicar.",
+ "Una versión adaptada de un componente genérico para un contexto específico, como un área de enfoque.",
+ "Un componente que solo existe en empresas grandes."],a:1,
+ e:"Una variante es un componente genérico ajustado a un contexto concreto (p. ej., seguridad, DevOps), añadiendo o modificando elementos según la necesidad."},
+
+{d:"components",q:"¿Qué es un 'área de enfoque' (focus area) en COBIT 2019?",o:[
+ "Un tema, dominio o problema de gobierno que se aborda con un conjunto de objetivos y componentes (genéricos y variantes).",
+ "Un nivel de capacidad de un proceso.",
+ "Una de las cuatro dimensiones del cuadro de mando integral."],a:0,
+ e:"Un área de enfoque describe un tema de gobierno (p. ej., seguridad, riesgo, DevOps) abordado mediante una colección de objetivos y componentes, con variantes específicas."},
+
+{d:"components",q:"¿Cuál de los siguientes es un ejemplo de área de enfoque?",o:[
+ "El dominio EDM.",
+ "La transformación digital / la nube / la pequeña y mediana empresa.",
+ "El nivel de capacidad 3."],a:1,
+ e:"Ejemplos de áreas de enfoque: seguridad, riesgo, DevOps, nube, privacidad, PYMES y transformación digital. EDM es un dominio; el nivel 3 es una capacidad."},
+
+{d:"components",q:"¿Cuál es el orden correcto de la cascada de metas de COBIT 2019?",o:[
+ "Objetivos de gobierno → metas de alineamiento → metas empresariales → necesidades de las partes interesadas.",
+ "Necesidades de las partes interesadas → metas empresariales → metas de alineamiento → objetivos de gobierno y gestión.",
+ "Metas empresariales → necesidades de las partes interesadas → objetivos → metas de alineamiento."],a:1,
+ e:"La cascada va: motivaciones/necesidades de las partes interesadas → metas empresariales → metas de alineamiento → objetivos de gobierno y gestión."},
+
+{d:"components",q:"¿Cuántas metas empresariales define COBIT 2019?",o:["Trece","Diecisiete","Once"],a:0,
+ e:"COBIT 2019 define 13 metas empresariales (reducidas desde las 17 de COBIT 5)."},
+
+{d:"components",q:"En COBIT 2019, las antiguas 'metas relacionadas con TI' se renombraron y reorganizaron como:",o:[
+ "Metas de alineamiento (13).",
+ "Factores de diseño (11).",
+ "Áreas de enfoque (6)."],a:0,
+ e:"Las metas relacionadas con TI de COBIT 5 pasaron a llamarse 'metas de alineamiento', y se redujeron a 13."},
+
+{d:"components",q:"¿Cuál es el propósito principal de la cascada de metas?",o:[
+ "Asignar presupuesto a cada proceso de TI.",
+ "Traducir las necesidades de las partes interesadas en objetivos específicos, accionables y priorizados.",
+ "Definir los niveles de capacidad de cada proceso."],a:1,
+ e:"La cascada traduce necesidades de alto nivel en prioridades y objetivos de gobierno/gestión concretos y personalizados para la empresa."},
+
+{d:"components",q:"Las metas empresariales de COBIT 2019 se organizan según las dimensiones de:",o:[
+ "Los dominios EDM/APO/BAI/DSS/MEA.",
+ "El cuadro de mando integral (financiera, cliente, interna, crecimiento).",
+ "Los niveles de madurez 0 a 5."],a:1,
+ e:"Las metas empresariales se agrupan según las cuatro dimensiones del cuadro de mando integral: financiera, cliente, interna y aprendizaje/crecimiento."},
+
+{d:"components",q:"En el mapeo de la cascada, una meta empresarial puede vincularse a varias metas de alineamiento. Esas relaciones se clasifican como:",o:[
+ "Primarias y secundarias.",
+ "Obligatorias y prohibidas.",
+ "Internas y externas."],a:0,
+ e:"Los mapeos de la cascada distinguen relaciones primarias (contribución importante) y secundarias (contribución menor) entre metas y objetivos."},
+
+{d:"components",q:"El enfoque holístico implica que, ante una mejora de gobierno, conviene:",o:[
+ "Aplicar únicamente el componente de procesos por ser el más importante.",
+ "Considerar todos los componentes relevantes que trabajan juntos como sistema.",
+ "Elegir solo el componente más barato de implementar."],a:1,
+ e:"Por el enfoque holístico, los 7 componentes interactúan como sistema; mejorar el gobierno requiere abordar todos los componentes pertinentes, no uno aislado."},
+
+{d:"components",q:"¿Cuál de los siguientes NO es un componente del sistema de gobierno de COBIT 2019?",o:[
+ "Información.",
+ "Motivadores de negocio (business drivers).",
+ "Estructuras organizativas."],a:1,
+ e:"Los 'motivadores de negocio' no son un componente. Los componentes incluyen información y estructuras organizativas, entre los siete definidos."},
+
+{d:"components",q:"¿Cuántos objetivos de gobierno y gestión, en total, se relacionan con los componentes del sistema?",o:["40","37","34"],a:0,
+ e:"Hay 40 objetivos de gobierno y gestión en el modelo central, y cada uno se relaciona con uno o más componentes."},
+
+{d:"components",q:"Cada objetivo de gobierno o gestión se relaciona con un único proceso, pero también con:",o:[
+ "Exactamente otros tres objetivos.",
+ "Uno o más componentes del sistema de gobierno.",
+ "Un solo factor de diseño obligatorio."],a:1,
+ e:"Un objetivo se asocia a un proceso, y además a uno o más de los 7 componentes (procesos, estructuras, información, etc.)."},
+
+/* ===== 4. OBJETIVOS DE GOBIERNO Y GESTIÓN (17) ===== */
+{d:"objectives",q:"¿Cuántos objetivos de gobierno y gestión contiene el modelo central de COBIT 2019?",o:["34","40","37"],a:1,
+ e:"El modelo central tiene 40 objetivos: 5 de gobierno (EDM) y 35 de gestión (APO, BAI, DSS, MEA)."},
+
+{d:"objectives",q:"¿Qué significan las siglas del dominio EDM y qué tipo de objetivos agrupa?",o:[
+ "Evaluar, Dirigir y Monitorear — objetivos de gobierno.",
+ "Entregar, Distribuir y Mantener — objetivos de gestión.",
+ "Estrategia, Diseño y Migración — objetivos de proyecto."],a:0,
+ e:"EDM = Evaluar, Dirigir y Monitorear; es el único dominio de gobierno, con 5 objetivos."},
+
+{d:"objectives",q:"¿Cuál de estos dominios contiene objetivos de GOBIERNO (no de gestión)?",o:["APO","EDM","DSS"],a:1,
+ e:"Solo EDM agrupa objetivos de gobierno. APO, BAI, DSS y MEA son dominios de gestión."},
+
+{d:"objectives",q:"El dominio APO significa:",o:[
+ "Alinear, Planificar y Organizar.",
+ "Adquirir, Probar y Operar.",
+ "Auditar, Proteger y Optimizar."],a:0,
+ e:"APO = Alinear, Planificar y Organizar (14 objetivos de gestión, p. ej. estrategia, arquitectura, riesgo, RR. HH.)."},
+
+{d:"objectives",q:"¿Cuántos objetivos tiene el dominio APO?",o:["14","11","6"],a:0,
+ e:"APO tiene 14 objetivos de gestión, el mayor número entre los dominios."},
+
+{d:"objectives",q:"El dominio BAI (Construir, Adquirir e Implementar) tiene cuántos objetivos:",o:["11","6","4"],a:0,
+ e:"BAI tiene 11 objetivos de gestión, enfocados en construir, adquirir e implementar soluciones."},
+
+{d:"objectives",q:"El dominio DSS significa y contiene:",o:[
+ "Entregar, dar Servicio y Soporte — 6 objetivos.",
+ "Diseñar, Estandarizar y Sostener — 4 objetivos.",
+ "Desplegar, Supervisar y Solucionar — 11 objetivos."],a:0,
+ e:"DSS = Entregar, dar Servicio y Soporte; tiene 6 objetivos centrados en operación y soporte."},
+
+{d:"objectives",q:"El dominio MEA significa y contiene:",o:[
+ "Monitorear, Evaluar y Valorar — 4 objetivos.",
+ "Medir, Estimar y Auditar — 6 objetivos.",
+ "Mantener, Ejecutar y Adquirir — 11 objetivos."],a:0,
+ e:"MEA = Monitorear, Evaluar y Valorar; tiene 4 objetivos, incluidos desempeño, control interno y cumplimiento."},
+
+{d:"objectives",q:"Una empresa necesita gestionar la operación diaria de servicios, incidentes y solicitudes de los usuarios. ¿En qué dominio buscaría los objetivos pertinentes?",o:["DSS","BAI","EDM"],a:0,
+ e:"La operación, el servicio y el soporte cotidiano (incidentes, solicitudes, continuidad) están en el dominio DSS."},
+
+{d:"objectives",q:"Un programa va a adquirir e implementar una nueva solución mediante proyectos. ¿Qué dominio es el más relevante?",o:["MEA","BAI","APO"],a:1,
+ e:"Construir, adquirir e implementar soluciones y gestionar proyectos/cambios corresponde a BAI."},
+
+{d:"objectives",q:"La definición de la estrategia de TI, la arquitectura empresarial y la gestión del riesgo y de recursos humanos se ubican principalmente en:",o:["APO","DSS","EDM"],a:0,
+ e:"Estrategia, arquitectura, portafolio, riesgo y RR. HH. son objetivos de gestión del dominio APO (Alinear, Planificar y Organizar)."},
+
+{d:"objectives",q:"Monitorear el desempeño, el control interno y el cumplimiento de requisitos externos corresponde al dominio:",o:["MEA","BAI","DSS"],a:0,
+ e:"El monitoreo del desempeño, el sistema de control interno y el cumplimiento están en MEA (Monitorear, Evaluar y Valorar)."},
+
+{d:"objectives",q:"EDM01 corresponde a:",o:[
+ "Asegurar el establecimiento y mantenimiento del marco de gobierno.",
+ "Asegurar la entrega de beneficios.",
+ "Asegurar la optimización del riesgo."],a:0,
+ e:"EDM01 = 'Asegurar el establecimiento y mantenimiento del marco de gobierno'. EDM02 es beneficios; EDM03 es riesgo."},
+
+{d:"objectives",q:"El objetivo de gobierno que asegura la optimización del riesgo es:",o:["EDM02","EDM03","EDM05"],a:1,
+ e:"EDM03 = 'Asegurar la optimización del riesgo'. EDM02 es entrega de beneficios y EDM05 es compromiso de las partes interesadas."},
+
+{d:"objectives",q:"En COBIT 2019, EDM05 se denomina:",o:[
+ "Asegurar la transparencia hacia las partes interesadas.",
+ "Asegurar el compromiso de las partes interesadas.",
+ "Asegurar la optimización de recursos."],a:1,
+ e:"En COBIT 2019 EDM05 pasó a 'Asegurar el compromiso de las partes interesadas' (en COBIT 5 era 'transparencia'). EDM04 es optimización de recursos."},
+
+{d:"objectives",q:"Los cuatro dominios de gestión de COBIT 2019 se alinean conceptualmente con el ciclo:",o:[
+ "Planificar – Construir – Ejecutar – Monitorear.",
+ "Evaluar – Dirigir – Monitorear – Auditar.",
+ "Iniciar – Planificar – Cerrar – Revisar."],a:0,
+ e:"APO≈Planificar, BAI≈Construir, DSS≈Ejecutar y MEA≈Monitorear: el ciclo de gestión Plan–Build–Run–Monitor."},
+
+{d:"objectives",q:"La suma de objetivos por dominio (EDM, APO, BAI, DSS, MEA) es:",o:[
+ "5 + 14 + 11 + 6 + 4 = 40.",
+ "5 + 13 + 10 + 7 + 5 = 40.",
+ "6 + 14 + 11 + 5 + 4 = 40."],a:0,
+ e:"EDM 5, APO 14, BAI 11, DSS 6, MEA 4, que suman los 40 objetivos del modelo central."},
+
+/* ===== 5. GESTIÓN DEL DESEMPEÑO (3) ===== */
+{d:"performance",q:"La gestión del desempeño de COBIT (CPM) para la capacidad de procesos se basa en el modelo:",o:["CMMI","COSO","TOGAF"],a:0,
+ e:"La gestión del desempeño de COBIT 2019 (CPM) adopta conceptos de CMMI para los niveles de capacidad de procesos."},
+
+{d:"performance",q:"¿Qué rango de niveles de capacidad se usa para calificar un proceso en COBIT 2019?",o:[
+ "De 0 a 5.",
+ "De 1 a 3.",
+ "De 0 a 10."],a:0,
+ e:"Los niveles de capacidad de procesos van de 0 a 5, donde mayor número indica mayor capacidad."},
+
+{d:"performance",q:"Para expresar en qué grado se cumplen los criterios de un nivel, COBIT 2019 usa categorías de logro como:",o:[
+ "Aprobado / Reprobado únicamente.",
+ "Totalmente, ampliamente, parcialmente o no logrado, según rangos de porcentaje.",
+ "Bajo, medio y alto, sin umbrales definidos."],a:1,
+ e:"El logro se califica como Totalmente (Fully), Ampliamente (Largely), Parcialmente (Partially) o No logrado (Not), según rangos porcentuales."},
+
+/* ===== 6. DISEÑO A MEDIDA (5) ===== */
+{d:"design",q:"Una novedad de COBIT 2019 frente a COBIT 5 que guía la personalización del sistema de gobierno son:",o:[
+ "Los factores de diseño.",
+ "Los habilitadores.",
+ "Los procesos."],a:0,
+ e:"Los factores de diseño son nuevos en COBIT 2019 y orientan el diseño/personalización del sistema de gobierno de cada empresa."},
+
+{d:"design",q:"¿Cuántos factores de diseño define COBIT 2019?",o:["11","7","13"],a:0,
+ e:"COBIT 2019 define 11 factores de diseño (estrategia, metas, perfil de riesgo, problemas de I&T, panorama de amenazas, cumplimiento, rol de TI, sourcing, métodos de implementación, adopción de tecnología y tamaño de la empresa)."},
+
+{d:"design",q:"¿Cuál de los siguientes es un factor de diseño de COBIT 2019?",o:[
+ "El nivel de capacidad objetivo de un proceso.",
+ "El perfil de riesgo de la empresa.",
+ "El dominio MEA."],a:1,
+ e:"El perfil de riesgo es uno de los 11 factores de diseño. El nivel de capacidad es un resultado de la gestión del desempeño; MEA es un dominio."},
+
+{d:"design",q:"Los arquetipos del factor de diseño 'rol de TI' incluyen:",o:[
+ "Soporte, fábrica, transformación y estratégico.",
+ "Crecimiento, innovación, costos y servicio.",
+ "Inicial, gestionado, establecido y optimizado."],a:0,
+ e:"El 'rol de TI' usa los arquetipos Soporte, Fábrica, Transformación (turnaround) y Estratégico. (Crecimiento/innovación/costos/servicio son arquetipos de estrategia empresarial)."},
+
+{d:"design",q:"¿Para qué se utilizan principalmente los factores de diseño?",o:[
+ "Para sustituir los objetivos del modelo central.",
+ "Para influir en la priorización de objetivos, los niveles de capacidad objetivo, las variantes de componentes y las áreas de enfoque pertinentes.",
+ "Para definir el precio del examen y la duración del curso."],a:1,
+ e:"Los factores de diseño orientan qué objetivos priorizar, qué niveles de capacidad fijar, qué variantes de componentes usar y qué áreas de enfoque considerar al diseñar el sistema de gobierno."},
+
+/* ===== 7. CASO DE NEGOCIO (2) ===== */
+{d:"businesscase",q:"En COBIT 2019, ¿qué carácter debe tener el caso de negocio de un programa de gobierno?",o:[
+ "Un documento que se elabora una sola vez al inicio y no se modifica.",
+ "Un documento vivo que se mantiene y actualiza a lo largo de todo el programa.",
+ "Un reporte que solo prepara el auditor externo al final."],a:1,
+ e:"El caso de negocio es un instrumento vivo: se desarrolla, mantiene y actualiza durante todo el ciclo de vida del programa, no es un entregable único."},
+
+{d:"businesscase",q:"El propósito principal del caso de negocio en una iniciativa de gobierno es:",o:[
+ "Justificar y dar soporte a la inversión, alineando costos, beneficios y riesgos del programa.",
+ "Documentar los incidentes operativos del mes.",
+ "Reemplazar la cascada de metas."],a:0,
+ e:"El caso de negocio justifica la iniciativa relacionando beneficios esperados, costos y riesgos, y sirve de base para decisiones a lo largo del programa."},
+
+/* ===== 8. IMPLEMENTACIÓN (6) ===== */
+{d:"implementation",q:"¿Cuántas fases tiene el ciclo de vida de implementación de COBIT 2019?",o:["Siete","Cinco","Tres"],a:0,
+ e:"El ciclo de vida de implementación tiene 7 fases, desde reconocer la necesidad de actuar hasta sostener el cambio."},
+
+{d:"implementation",q:"La primera fase del ciclo de vida de implementación responde a la pregunta:",o:[
+ "'¿Cuáles son los motivadores?'",
+ "'¿Llegamos ahí?'",
+ "'¿Cómo mantenemos el impulso?'"],a:0,
+ e:"La fase 1 es '¿Cuáles son los motivadores?': se reconoce la necesidad de actuar a partir de puntos de dolor y eventos desencadenantes."},
+
+{d:"implementation",q:"Los 'puntos de dolor' (pain points) y los 'eventos desencadenantes' (trigger events) se usan principalmente para:",o:[
+ "Calcular el nivel de capacidad final.",
+ "Identificar la necesidad de actuar y dar arranque a la iniciativa de gobierno.",
+ "Definir los 7 componentes."],a:1,
+ e:"Puntos de dolor y eventos desencadenantes ayudan a reconocer por qué actuar; son insumos típicos de la fase inicial del ciclo de implementación."},
+
+{d:"implementation",q:"El ciclo de vida de implementación integra tres componentes interrelacionados. ¿Cuáles?",o:[
+ "Mejora continua (núcleo), habilitación del cambio y gestión del programa.",
+ "Gobierno, gestión y auditoría.",
+ "Procesos, estructuras e información."],a:0,
+ e:"Las tres dimensiones interrelacionadas son: el ciclo de mejora continua (núcleo), la habilitación del cambio (aspectos conductuales/culturales) y la gestión del programa."},
+
+{d:"implementation",q:"La dimensión de 'habilitación del cambio' del ciclo de implementación se ocupa principalmente de:",o:[
+ "Los aspectos conductuales y culturales del cambio.",
+ "La compra de licencias de software.",
+ "El cálculo del retorno de inversión."],a:0,
+ e:"La habilitación del cambio aborda los factores humanos: comportamiento, cultura y aceptación, claves para que la mejora perdure."},
+
+{d:"implementation",q:"La última fase del ciclo de vida de implementación se orienta a:",o:[
+ "Reconocer por primera vez la necesidad de actuar.",
+ "Mantener el impulso y sostener los cambios logrados.",
+ "Definir las metas empresariales iniciales."],a:1,
+ e:"La fase 7, '¿Cómo mantenemos el impulso?', busca sostener las mejoras y consolidar el cambio para que no se pierda con el tiempo."}
+];
+
+/* ---------- ESTADO ---------- */
+let mode="exam", order=[], answers={}, flags={}, cur=0, timeLeft=120*60, timerId=null;
+
+/* blueprint render */
+(function renderBlueprint(){
+  const counts={intro:9,principles:10,components:23,objectives:17,performance:3,design:5,businesscase:2,implementation:6};
+  let html='<div class="row"><div>Dominio</div><div class="barcell"></div><div class="wt">Peso · n.º</div></div>';
+  for(const k in DOMAINS){
+    const d=DOMAINS[k];
+    html+=`<div class="row"><div>${d.name}</div><div class="barcell"><span class="bar" style="width:${d.wt*2.6}px;background:${d.color}"></span></div><div class="wt">${d.wt}% · ${counts[k]}</div></div>`;
+  }
+  document.getElementById('blueprint').innerHTML=html;
+})();
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function startExam(m){
+  mode=m;
+  // construir orden mezclado + opciones mezcladas
+  order=QUESTIONS.map((q,i)=>{
+    const idx=[0,1,2];shuffle(idx);
+    return {ref:i,d:q.d,q:q.q,opts:idx.map(k=>q.o[k]),correct:idx.indexOf(q.a),e:q.e};
+  });
+  shuffle(order);
+  answers={};flags={};cur=0;timeLeft=120*60;
+  document.getElementById('start').classList.add('hidden');
+  document.getElementById('exam').classList.remove('hidden');
+  document.getElementById('timer').style.display = (mode==='exam')?'flex':'none';
+  buildNav();
+  if(mode==='exam'){timerId=setInterval(tick,1000);}
+  render();
+  window.scrollTo(0,0);
+}
+
+function tick(){
+  timeLeft--;
+  const m=Math.floor(timeLeft/60),s=timeLeft%60;
+  document.getElementById('timeText').textContent=`${m}:${String(s).padStart(2,'0')}`;
+  if(timeLeft<=300)document.getElementById('timer').classList.add('warn');
+  if(timeLeft<=0){clearInterval(timerId);finishExam();}
+}
+
+function buildNav(){
+  const g=document.getElementById('navgrid');g.innerHTML='';
+  order.forEach((_,i)=>{
+    const b=document.createElement('button');
+    b.className='navcell';b.textContent=i+1;b.onclick=()=>{cur=i;render();};
+    g.appendChild(b);
+  });
+}
+function refreshNav(){
+  [...document.getElementById('navgrid').children].forEach((c,i)=>{
+    c.className='navcell'+(answers[i]!=null?' answered':'')+(flags[i]?' flagged':'')+(i===cur?' current':'');
+  });
+}
+
+function render(){
+  const Q=order[cur];
+  document.getElementById('curNum').textContent=cur+1;
+  document.getElementById('qnum').textContent=String(cur+1).padStart(2,'0');
+  document.getElementById('dtag').textContent=DOMAINS[Q.d].name;
+  document.getElementById('dtag').style.background='#E1EFEE';
+  document.getElementById('qstem').textContent=Q.q;
+  document.getElementById('pfill').style.width=((cur+1)/order.length*100)+'%';
+  // flag
+  const fb=document.getElementById('flagBtn');
+  fb.classList.toggle('on',!!flags[cur]);
+  fb.textContent=flags[cur]?'⚑ Marcada':'⚑ Marcar para revisar';
+  // options
+  const wrap=document.getElementById('opts');wrap.innerHTML='';
+  const sel=answers[cur];
+  const showFb=(mode==='practice'&&sel!=null);
+  Q.opts.forEach((txt,i)=>{
+    const b=document.createElement('button');
+    b.className='opt';
+    let cls='';
+    if(showFb){
+      b.classList.add('locked');
+      if(i===Q.correct)cls=' correct';
+      else if(i===sel)cls=' wrong';
+      b.className='opt locked'+cls;
+    }else if(sel===i){b.className='opt sel';}
+    b.innerHTML=`<span class="key">${'ABC'[i]}</span><span>${txt}</span>`;
+    if(!showFb)b.onclick=()=>choose(i);
+    wrap.appendChild(b);
+  });
+  // explain (practice)
+  const ex=document.getElementById('explain');
+  if(showFb){
+    const ok=sel===Q.correct;
+    ex.className='explain show '+(ok?'ok':'no');
+    ex.innerHTML=`<div class="verdict">${ok?'✓ Correcto':'✕ Incorrecto'} — la respuesta correcta es ${'ABC'[Q.correct]}</div>${Q.e}`;
+  }else{ex.className='explain';ex.innerHTML='';}
+  // nav buttons
+  document.getElementById('prevBtn').disabled=(cur===0);
+  document.getElementById('nextBtn').textContent=(cur===order.length-1)?'Última':'Siguiente →';
+  refreshNav();
+}
+
+function choose(i){
+  answers[cur]=i;
+  render();
+}
+function toggleFlag(){flags[cur]=!flags[cur];render();}
+function go(dir){
+  const n=cur+dir;
+  if(n>=0&&n<order.length){cur=n;render();window.scrollTo({top:0,behavior:'smooth'});}
+}
+function confirmFinish(){
+  const unanswered=order.filter((_,i)=>answers[i]==null).length;
+  let msg='¿Finalizar y ver resultados?';
+  if(unanswered>0)msg=`Tienes ${unanswered} pregunta(s) sin responder. ¿Finalizar de todos modos?`;
+  if(confirm(msg))finishExam();
+}
+
+function finishExam(){
+  if(timerId)clearInterval(timerId);
+  // score
+  let correct=0;const perDom={};
+  for(const k in DOMAINS)perDom[k]={c:0,t:0};
+  order.forEach((Q,i)=>{
+    perDom[Q.d].t++;
+    if(answers[i]===Q.correct){correct++;perDom[Q.d].c++;}
+  });
+  const pct=Math.round(correct/order.length*100);
+  const pass=pct>=65;
+  document.getElementById('exam').classList.add('hidden');
+  document.getElementById('results').classList.remove('hidden');
+  // ring
+  const circ=2*Math.PI*66;
+  const fill=document.getElementById('ringFill');
+  fill.style.stroke=pass?'var(--correct)':'var(--wrong)';
+  fill.style.strokeDashoffset=circ*(1-pct/100);
+  document.getElementById('scorePct').textContent=pct+'%';
+  document.getElementById('scoreFrac').textContent=`${correct} / ${order.length}`;
+  const vb=document.getElementById('verdictBig');
+  vb.textContent=pass?'Aprobado':'No aprobado';
+  vb.className='verdictbig '+(pass?'pass':'fail');
+  const usedMin=120-Math.floor(timeLeft/60);
+  document.getElementById('scoreMeta').textContent=
+    (mode==='exam'?`Tiempo usado: ${usedMin} min · `:'')+`Necesitas 65% (49/75) para aprobar.`;
+  // domain bars
+  let db='';
+  for(const k in DOMAINS){
+    const p=perDom[k],r=p.t?Math.round(p.c/p.t*100):0;
+    const col=r>=65?'var(--correct)':(r>=50?'var(--accent)':'var(--wrong)');
+    db+=`<div class="dbrow"><div class="dbtop"><span>${DOMAINS[k].name}</span><span class="frac">${p.c}/${p.t} · ${r}%</span></div><div class="dbtrack"><div class="dbfill" style="width:${r}%;background:${col}"></div></div></div>`;
+  }
+  document.getElementById('dombarsBody').innerHTML=db;
+  buildReview();
+  window.scrollTo(0,0);
+}
+
+let reviewFilter='all';
+function setFilter(f){reviewFilter=f;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c.dataset.f===f));buildReview();}
+function buildReview(){
+  const body=document.getElementById('reviewBody');body.innerHTML='';
+  order.forEach((Q,i)=>{
+    const ok=answers[i]===Q.correct;
+    if(reviewFilter==='wrong'&&ok)return;
+    if(reviewFilter==='flagged'&&!flags[i])return;
+    const sel=answers[i];
+    let opts='';
+    Q.opts.forEach((t,j)=>{
+      let c='';
+      if(j===Q.correct)c=' c';
+      else if(j===sel)c=' w';
+      opts+=`<div class="rev-opt${c}"><span class="k">${'ABC'[j]}</span>${t}${j===Q.correct?' ✓':(j===sel?' ✕ (tu respuesta)':'')}</div>`;
+    });
+    const div=document.createElement('div');
+    div.className='rev-q';
+    div.innerHTML=`<div class="rh"><span class="mark ${ok?'ok':'no'}">${ok?'✓':'✕'}</span><span class="dtag">${DOMAINS[Q.d].name}</span><span style="color:var(--muted)">Pregunta ${i+1}${flags[i]?' · ⚑':''}</span></div>
+      <div class="stem">${Q.q}</div>${opts}
+      <div class="rev-ex"><b>Explicación.</b> ${Q.e}</div>`;
+    body.appendChild(div);
+  });
+  if(!body.children.length)body.innerHTML='<div class="rev-q" style="text-align:center;color:var(--muted)">No hay preguntas en este filtro.</div>';
+}
+function scrollToReview(){document.getElementById('reviewSection').scrollIntoView({behavior:'smooth'});}
+
+/* atajos de teclado */
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('exam').classList.contains('hidden'))return;
+  if(e.key==='ArrowRight')go(1);
+  if(e.key==='ArrowLeft')go(-1);
+  if(['1','2','3','a','b','c','A','B','C'].includes(e.key)){
+    const map={'1':0,'2':1,'3':2,'a':0,'b':1,'c':2,'A':0,'B':1,'C':2};
+    if(mode!=='practice'||answers[cur]==null)choose(map[e.key]);
+  }
+});
+</script>
+</body>
+</html>
